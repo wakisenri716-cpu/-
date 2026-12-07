@@ -667,7 +667,7 @@ export default function JournalPage() {
                             複製
                           </button>
                         )}
-                        {["MANUAL", "RECURRING", "IMPORT"].includes(entry.sourceType) && !isVoid && (
+                        {(["MANUAL", "RECURRING", "IMPORT"].includes(entry.sourceType) || (entry.sourceType === "POS_SALE" && entry.description.startsWith("[デモ]"))) && !isVoid && (
                           <button type="button" onClick={() => handleVoid(entry)} className="text-xs text-rose-600 hover:underline">
                             取消
                           </button>
