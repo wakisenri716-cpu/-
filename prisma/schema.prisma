@@ -271,6 +271,7 @@ model Company {
   lendings      Lending[]
   phoneEntries  PhoneEntry[]
   yearEndForms  YearEndSubmission[]
+  taxReturns    PersonalTaxReturn[]
   changeNotices ChangeNotice[]
   staffLicenses StaffLicense[]
   applicants    Applicant[]
@@ -3094,4 +3095,17 @@ model YearEndSubmission {
 
   @@unique([staffId, year])
   @@index([companyId, year, status])
+}
+
+// 個人事業主の確定申告(所得税)の入力。帳簿から出す事業所得のほか、給与・控除などを年ごとに残す
+model PersonalTaxReturn {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  year      Int
+  inputs    Json
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@unique([companyId, year])
 }
