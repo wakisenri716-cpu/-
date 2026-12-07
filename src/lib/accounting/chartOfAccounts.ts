@@ -21,6 +21,8 @@ export const CHART_OF_ACCOUNTS: SeedAccount[] = [
   { code: "1290", name: "配賦仮勘定", category: "ASSET" },
   { code: "1310", name: "商品", category: "ASSET" },
   { code: "1510", name: "固定資産", category: "ASSET" },
+  // 個人事業主: 事業のお金を私用に使ったとき(事業主貸)・私用のお金やカードで事業の支払いをしたとき(事業主借)
+  { code: "1900", name: "事業主貸", category: "ASSET" },
   { code: "2010", name: "買掛金", category: "LIABILITY" },
   { code: "2020", name: "未払金", category: "LIABILITY" },
   { code: "2110", name: "仮受消費税", category: "LIABILITY" },
@@ -35,6 +37,8 @@ export const CHART_OF_ACCOUNTS: SeedAccount[] = [
   { code: "1519", name: "減価償却累計額", category: "LIABILITY" },
   { code: "3010", name: "資本金", category: "EQUITY" },
   { code: "3020", name: "繰越利益剰余金", category: "EQUITY" },
+  { code: "3040", name: "事業主借", category: "EQUITY" },
+  { code: "3050", name: "元入金", category: "EQUITY" },
   { code: "4010", name: "売上高", category: "REVENUE" },
   { code: "4020", name: "雑収入", category: "REVENUE" },
   { code: "4030", name: "固定資産売却益", category: "REVENUE" },
