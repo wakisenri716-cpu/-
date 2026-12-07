@@ -34,6 +34,8 @@ const PUBLIC_PATHS = [
   // 自分のAIからつなぐ入り口(MCP。会社ごとの鍵で確かめる)と、つなぐときにAIが探す案内(ないので 404 を返す)
   "/api/mcp",
   "/.well-known",
+  // 持ち主の秘密のリンク(鍵のハッシュで確かめる。src/lib/auth/ownerLink.ts)
+  "/owner",
 ];
 
 const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];

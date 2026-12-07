@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { UserError } from "@/lib/errors";
 import { jstDateKey } from "@/lib/jst";
 import { companyBilling } from "@/lib/billing";
+import { ensureOwnerToken, isOwnerSecret } from "@/lib/auth/ownerLink";
 
 // 会社が自分のAI(Claude など)からつなぐための鍵(MCP)。
 // 鍵は作ったときに一度だけ見せ、データベースにはハッシュだけを残す(なくしたら作り直す)。
@@ -46,6 +47,8 @@ export type McpCaller = { tokenId: string; tokenName: string; companyId: string;
 export async function authenticateMcp(token: string | null): Promise<McpCaller | { error: string }> {
   if (!token) return { error: "鍵がありません。AIの設定で作った鍵を使ってください" };
   if (!TOKEN_RE.test(token)) return { error: "この鍵は使えません(形が正しくありません)" };
+  // 持ち主の秘密のリンクは、初めて使ったときに鍵の一覧に入れる(削除すれば止まる)
+  if (isOwnerSecret(token)) await ensureOwnerToken(token);
   const row = await prisma.mcpToken.findUnique({ where: { tokenHash: hashOf(token) }, include: { company: { select: { name: true } }, user: { select: { id: true, name: true } } } });
   if (!row || row.revokedAt) return { error: "この鍵は使えません(削除されたか、間違っています)" };
   // 作った人がいまも管理者・経理担当として会社にいるときだけ使える
