@@ -92,11 +92,16 @@ export async function createManualJournal(
 // 手入力・定期取引・CSV取込の仕訳だけを取り消せる。経費・請求書・POS・在庫などの仕訳は元の記録と
 // 紐づいているため、ここで消すと元データと帳簿が食い違ってしまう。
 export const VOIDABLE_SOURCES = ["MANUAL", "RECURRING", "IMPORT"];
+// レジ(POS)の売上は、つないでいない間に入るデモの取引(摘要が「[デモ]」で始まる)だけ取り消せる
+export const DEMO_PREFIX = "[デモ]";
+export function canVoidJournal(entry: { sourceType: string; description: string }) {
+  return VOIDABLE_SOURCES.includes(entry.sourceType) || (entry.sourceType === "POS_SALE" && entry.description.startsWith(DEMO_PREFIX));
+}
 
 export async function voidManualJournal(companyId: string, id: string) {
   const entry = await prisma.journalEntry.findFirst({ where: { id, companyId } });
   if (!entry) throw new JournalError("仕訳が見つかりません");
-  if (!VOIDABLE_SOURCES.includes(entry.sourceType)) throw new JournalError("手入力・定期取引・CSV取込の仕訳だけ取り消せます");
+  if (!canVoidJournal(entry)) throw new JournalError("手入力・定期取引・CSV取込の仕訳と、レジのデモの売上だけ取り消せます");
   if (entry.status === "VOID") throw new JournalError("この仕訳はすでに取り消されています");
   return prisma.journalEntry.update({ where: { id }, data: { status: "VOID" } });
 }
